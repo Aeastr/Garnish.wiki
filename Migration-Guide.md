@@ -35,8 +35,24 @@ This guide helps you migrate from Garnish 1.x to Garnish 2.0. All previous funct
 |--------------|-------------|---------|
 | `Garnish.recommendedFontWeight(for:with:)` | `Color.recommendedFontWeight(against:)` | Moved to Color extension, parameter name, `throws` |
 | `Color.recommendedFontWeight(in:with:)` | `Color.recommendedFontWeight(against:)` | Removed scheme parameter, `throws` |
-| `Color.constratingForegroud()` | `Garnish.contrastingShade(of:)` | Fixed typo, moved to main API, `throws` |
+| `Color.constratingForegroud()` | `Color.contrastingShade()` | Fixed typo, now extension method, `throws` |
 | `Color.toHex(alpha:)` | `Color.toHex(alpha:)` | Same signature, now `throws` |
+
+### New Convenience Extensions (Recommended)
+
+These new extensions provide SwiftUI-style fluent syntax as alternatives to class methods:
+
+| Class Method | Extension Method | Benefits |
+|--------------|------------------|----------|
+| `Garnish.contrastingShade(of:)` | `Color.contrastingShade()` | More natural syntax |
+| `Garnish.contrastingColor(_:against:)` | `Color.optimized(against:)` | Fluent API, method chaining |
+| `GarnishMath.classify(_:)` | `Color.classify()` | SwiftUI-style |
+| `GarnishMath.colorScheme(for:)` | `Color.colorScheme()` | More intuitive |
+| `GarnishMath.relativeLuminance(of:)` | `Color.relativeLuminance()` | Direct property-like access |
+| `GarnishMath.brightness(of:using:)` | `Color.brightness(using:)` | Method on color object |
+| `GarnishMath.contrastRatio(between:and:)` | `Color.contrastRatio(with:)` | More readable |
+| `GarnishMath.meetsWCAGAA(_:_:)` | `Color.meetsWCAGAA(with:)` | Fluent validation |
+| `GarnishMath.meetsWCAGAAA(_:_:)` | `Color.meetsWCAGAAA(with:)` | Fluent validation |
 
 ---
 
@@ -53,10 +69,14 @@ let foreground = Garnish.contrastingForeground(for: .blue)
 
 **New:**
 ```swift
+// Class method
 let shade = try Garnish.contrastingShade(of: .blue)
 
-// Or with error handling:
-let shade = (try? Garnish.contrastingShade(of: .blue)) ?? .blue
+// Extension method (recommended - SwiftUI-style)
+let shade = try Color.blue.contrastingShade()
+
+// With error handling:
+let shade = (try? Color.blue.contrastingShade()) ?? .blue
 ```
 
 #### Adjust for Background → Contrasting Color
@@ -68,10 +88,14 @@ let adjusted = Garnish.adjustForBackground(for: .red, with: .blue)
 
 **New:**
 ```swift
+// Class method
 let optimized = try Garnish.contrastingColor(.red, against: .blue)
 
-// Or with error handling:
-let optimized = (try? Garnish.contrastingColor(.red, against: .blue)) ?? .red
+// Extension method (recommended - SwiftUI-style)
+let optimized = try Color.red.optimized(against: .blue)
+
+// With error handling:
+let optimized = (try? Color.red.optimized(against: .blue)) ?? .red
 ```
 
 ---
@@ -88,12 +112,16 @@ let isDark = Garnish.isDarkColor(.blue)
 
 **New:**
 ```swift
+// Class method
 let classification = try GarnishMath.classify(.blue)
 let isLight = classification == .light
-let isDark = classification == .dark
 
-// Or with error handling:
-let isLight = (try? GarnishMath.classify(.blue)) == .light
+// Extension method (recommended - SwiftUI-style)
+let classification = try Color.blue.classify()
+let isLight = classification == .light
+
+// With error handling:
+let isLight = (try? Color.blue.classify()) == .light
 ```
 
 #### Color Scheme Determination
@@ -105,10 +133,14 @@ let scheme = Garnish.determineColorScheme(.blue)
 
 **New:**
 ```swift
+// Class method
 let scheme = try GarnishMath.colorScheme(for: .blue)
 
-// Or with error handling:
-let scheme = (try? GarnishMath.colorScheme(for: .blue)) ?? .light
+// Extension method (recommended - SwiftUI-style)
+let scheme = try Color.blue.colorScheme()
+
+// With error handling:
+let scheme = (try? Color.blue.colorScheme()) ?? .light
 ```
 
 ---
@@ -124,10 +156,14 @@ let ratio = Garnish.luminanceContrastRatio(between: .white, and: .black)
 
 **New:**
 ```swift
+// Class method
 let ratio = try GarnishMath.contrastRatio(between: .white, and: .black)
 
-// Or with error handling:
-let ratio = (try? GarnishMath.contrastRatio(between: .white, and: .black)) ?? 1.0
+// Extension method (recommended - SwiftUI-style)
+let ratio = try Color.white.contrastRatio(with: .black)
+
+// With error handling:
+let ratio = (try? Color.white.contrastRatio(with: .black)) ?? 1.0
 ```
 
 #### Brightness and Luminance
@@ -140,12 +176,17 @@ let brightness = Garnish.brightness(of: .blue)
 
 **New:**
 ```swift
+// Class methods
 let luminance = try GarnishMath.relativeLuminance(of: .blue)
-let brightness = try GarnishMath.brightness(of: .blue, using: .rgb) // or .luminance
+let brightness = try GarnishMath.brightness(of: .blue, using: .rgb)
 
-// Or with error handling:
-let luminance = (try? GarnishMath.relativeLuminance(of: .blue)) ?? 0.0
-let brightness = (try? GarnishMath.brightness(of: .blue, using: .rgb)) ?? 0.0
+// Extension methods (recommended - SwiftUI-style)
+let luminance = try Color.blue.relativeLuminance()
+let brightness = try Color.blue.brightness(using: .rgb)
+
+// With error handling:
+let luminance = (try? Color.blue.relativeLuminance()) ?? 0.0
+let brightness = (try? Color.blue.brightness(using: .rgb)) ?? 0.0
 ```
 
 ---
@@ -245,6 +286,72 @@ let isLight = (try? GarnishMath.classify(someColor)) == .light // Safe fallback
 **Moved to Extensions:**
 - Font weight recommendations
 - Color manipulation utilities
+
+---
+
+## 🎨 Extension Methods: The SwiftUI Way
+
+The **recommended migration path** is to use the new Color extension methods. They provide a more natural, SwiftUI-like API that feels familiar to SwiftUI developers.
+
+### Why Choose Extension Methods?
+
+**Before (Old API):**
+```swift
+let isLight = Garnish.isLightColor(.blue)
+let ratio = Garnish.luminanceContrastRatio(between: .white, and: .blue) 
+let optimized = Garnish.adjustForBackground(for: .red, with: .blue)
+```
+
+**After (New Extension API):**
+```swift
+let isLight = try Color.blue.classify() == .light
+let ratio = try Color.white.contrastRatio(with: .blue)
+let optimized = try Color.red.optimized(against: .blue)
+```
+
+**Benefits:**
+- **More readable**: Follows the "object.action" pattern
+- **Method chaining**: Can be easily chained with other operations
+- **IDE-friendly**: Better autocomplete and discovery
+- **SwiftUI conventions**: Matches SwiftUI naming patterns
+- **Less verbose**: Shorter, more concise syntax
+
+### Extension Method Examples
+
+**Color Analysis:**
+```swift
+// Classification and schemes
+let classification = try backgroundColor.classify()
+let scheme = try backgroundColor.colorScheme()
+
+// Luminance and brightness
+let luminance = try textColor.relativeLuminance()
+let brightness = try textColor.brightness(using: .luminance)
+```
+
+**Contrast Operations:**
+```swift
+// Generate contrasting shades
+let contrastingBlue = try Color.blue.contrastingShade()
+let lightBlue = try Color.blue.contrastingShade(blendAmount: 0.6)
+
+// Optimize colors against backgrounds
+let readableText = try Color.primary.optimized(against: backgroundColor)
+let accessibleColor = try Color.red.optimized(against: .blue, targetRatio: 7.0)
+```
+
+**Accessibility Validation:**
+```swift
+// Contrast checking
+let ratio = try foregroundColor.contrastRatio(with: backgroundColor)
+let isAccessible = try foregroundColor.meetsWCAGAA(with: backgroundColor)
+let isAAA = try foregroundColor.meetsWCAGAAA(with: backgroundColor)
+```
+
+**Font Weight Optimization:**
+```swift
+let weight = try textColor.recommendedFontWeight(against: backgroundColor)
+```
 
 ---
 
