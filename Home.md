@@ -21,6 +21,9 @@ Garnish addresses the fundamental challenge of color contrast and accessibility 
 - **[Error Handling](Error-Handling)** - How Garnish handles errors gracefully
 - **[Migration Guide](Migration-Guide)** - Upgrading from Garnish 1.x to 2.0
 
+### Experimental Features
+- **[GarnishTheme](GarnishTheme)** - ⚠️ **EXPERIMENTAL** - Flexible SwiftUI theming system
+
 ### Quick Examples
 
 **Generate a contrasting shade of the same color:**
