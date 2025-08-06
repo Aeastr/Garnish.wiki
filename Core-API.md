@@ -11,8 +11,11 @@ The Garnish Core API provides two essential functions that solve the most common
 Generate a contrasting shade of the same color - perfect for creating depth, shadows, or subtle contrasts while maintaining color harmony.
 
 ```swift
+// Class method
 let contrastingBlue = try Garnish.contrastingShade(of: .blue)
-let contrastingRed = try Garnish.contrastingShade(of: .red)
+
+// Convenience extension 
+let contrastingBlue = try Color.blue.contrastingShade()
 ```
 
 **Advanced Usage:**
@@ -42,8 +45,11 @@ let shade = try Garnish.contrastingShade(
 Optimize one color to work well against another background, ensuring accessibility compliance and visual clarity.
 
 ```swift
+// Class method
 let optimizedRed = try Garnish.contrastingColor(.red, against: .blue)
-let readableText = try Garnish.contrastingColor(.black, against: backgroundColor)
+
+// Convenience extension 
+let optimizedRed = try Color.red.optimized(against: .blue)
 ```
 
 **Advanced Usage:**
@@ -63,6 +69,26 @@ let optimized = try Garnish.contrastingColor(
 - `targetRatio: CGFloat` - Minimum contrast ratio (default: 4.5 for WCAG AA)
 
 **Returns:** Optimized version of the input color that meets the target contrast ratio
+
+---
+
+## 🎨 SwiftUI-Style Extensions
+
+Both core functions are available as convenient Color extensions for a more natural, SwiftUI-like syntax:
+
+```swift
+// Instead of: Garnish.contrastingShade(of: color)
+let shade = try color.contrastingShade()
+
+// Instead of: Garnish.contrastingColor(color, against: background)  
+let optimized = try color.optimized(against: background)
+```
+
+**Benefits of Extensions:**
+- More readable, fluent API
+- Follows SwiftUI naming conventions
+- Better IDE autocomplete experience
+- Method chaining friendly
 
 ---
 

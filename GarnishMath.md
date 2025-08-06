@@ -28,11 +28,12 @@ public enum BrightnessMethod {
 Calculates WCAG 2.1 compliant relative luminance - the gold standard for accessibility.
 
 ```swift
+// Class method
 let luminance = try GarnishMath.relativeLuminance(of: .blue)
-// Returns: 0.0722 (blue is quite dark)
 
-let whiteLuminance = try GarnishMath.relativeLuminance(of: .white)
-// Returns: 1.0 (maximum luminance)
+// Extension method 
+let luminance = try Color.blue.relativeLuminance()
+// Returns: 0.0722 (blue is quite dark)
 ```
 
 **Technical Details:**
@@ -54,8 +55,11 @@ let brightness = try GarnishMath.rgbBrightness(of: .blue)
 Unified brightness calculation with method selection:
 
 ```swift
+// Class method
 let luminanceBrightness = try GarnishMath.brightness(of: .blue, using: .luminance)
-let rgbBrightness = try GarnishMath.brightness(of: .blue, using: .rgb)
+
+// Extension method 
+let brightness = try Color.blue.brightness(using: .rgb)
 ```
 
 ---
@@ -67,11 +71,12 @@ let rgbBrightness = try GarnishMath.brightness(of: .blue, using: .rgb)
 Calculates WCAG 2.1 contrast ratio between two colors:
 
 ```swift
+// Class method
 let ratio = try GarnishMath.contrastRatio(between: .white, and: .black)
-// Returns: 21.0 (maximum possible contrast)
 
-let blueWhiteRatio = try GarnishMath.contrastRatio(between: .blue, and: .white)
-// Returns: ~8.6 (good contrast)
+// Extension method 
+let ratio = try Color.white.contrastRatio(with: .black)
+// Returns: 21.0 (maximum possible contrast)
 ```
 
 **Formula:** `(L1 + 0.05) / (L2 + 0.05)` where L1 is the lighter color's luminance
@@ -102,11 +107,13 @@ public enum ColorClassification {
 Classifies colors as light or dark:
 
 ```swift
+// Class method
 let classification = try GarnishMath.classify(.blue)
 // Returns: .dark
 
-let lightBlue = try GarnishMath.classify(.blue, threshold: 0.1)
-// Returns: .light (with lower threshold)
+// Extension method 
+let classification = try Color.blue.classify()
+// More natural syntax
 ```
 
 **Parameters:**
@@ -118,8 +125,11 @@ let lightBlue = try GarnishMath.classify(.blue, threshold: 0.1)
 Direct ColorScheme determination:
 
 ```swift
+// Class method
 let scheme = try GarnishMath.colorScheme(for: backgroundColor)
-// Returns: .light or .dark
+
+// Extension method
+let scheme = try backgroundColor.colorScheme()
 ```
 
 ---
@@ -139,11 +149,12 @@ GarnishMath.defaultThreshold  // 4.5:1 (AA)
 
 **Color-based validation:**
 ```swift
+// Class method
 let meetsAA = try GarnishMath.meetsWCAGAA(.white, .blue)
-// Returns: true (8.6:1 > 4.5:1)
 
-let meetsAAA = try GarnishMath.meetsWCAGAAA(.white, .blue)  
-// Returns: true (8.6:1 > 7:1)
+// Extension method
+let meetsAA = try Color.white.meetsWCAGAA(with: .blue)
+// Returns: true (8.6:1 > 4.5:1)
 ```
 
 **Ratio-based validation:**
