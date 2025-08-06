@@ -17,7 +17,7 @@ Or add it to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/Aeastr/Garnish", from: "2.0.0")
+    .package(url: "https://github.com/Aeastr/Garnish", from: "0.0.1")
 ]
 ```
 
