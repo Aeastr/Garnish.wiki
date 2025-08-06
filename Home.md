@@ -22,7 +22,8 @@ Garnish addresses the fundamental challenge of color contrast and accessibility 
 - **[Migration Guide](Migration-Guide)** - Upgrading from Garnish 1.x to 2.0
 
 ### Experimental Features
-- **[GarnishTheme](GarnishTheme)** - ⚠️ **EXPERIMENTAL** - Flexible SwiftUI theming system
+> **GarnishTheme is super early and experimental!**
+> APIs and features will change without warning. If you want to help shape the future, report bugs, or get support, join our Discord: [discord.gg/6NHhAvwbXV](https://discord.gg/6NHhAvwbXV)
 
 ### Quick Examples
 
