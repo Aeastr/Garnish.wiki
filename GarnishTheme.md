@@ -23,7 +23,7 @@ GarnishTheme addresses the limitations of traditional app theming approaches:
 
 ### Core Components
 
-- **[`ColorKey`]** - Type-safe color identifiers (`.primary`, `.secondary`, `.tertiary`, `.backgroundColor`, `.custom(String)`)
+- **[`ColorKey`]** - Type-safe color identifiers (`.primary`, `.secondary`, `.tertiary`, `.background`, `.backgroundSecondary`, `.custom(String)`)
 - **[`BuiltInTheme`]** - App-defined themes that don't require persistence  
 - **`GarnishThemeEntity`** - User-created themes stored in CoreData
 - **[`CurrentTheme`]** - Wrapper enum that can hold either built-in or user themes
@@ -97,7 +97,8 @@ enum ColorKey {
     case primary        // Main brand color
     case secondary      // Secondary brand color  
     case tertiary       // Tertiary brand color
-    case backgroundColor // Background color
+    case backgound // Background color
+    case backgoundSecondary // Secondary Background color
     case custom(String)  // Custom color identifier
 }
 ```
