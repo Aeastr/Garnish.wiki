@@ -14,7 +14,7 @@ Generate a contrasting shade of the same color - perfect for creating depth, sha
 // Class method
 let contrastingBlue = try Garnish.contrastingShade(of: .blue)
 
-// Convenience extension 
+// Convenience extension
 let contrastingBlue = try Color.blue.contrastingShade()
 ```
 
@@ -22,23 +22,30 @@ let contrastingBlue = try Color.blue.contrastingShade()
 ```swift
 let shade = try Garnish.contrastingShade(
     of: .blue,
-    using: .luminance,        // Brightness calculation method
-    blendAmount: 0.8          // How much to blend (0.0-1.0)
+    using: .luminance,           // Brightness calculation method
+    targetRatio: 4.5,            // WCAG AA compliance (4.5:1)
+    direction: .auto,            // Direction preference
+    minimumBlend: 0.5,           // Minimum blend intensity (50%)
+    blendStyle: .strong          // Or use preset styles
 )
 ```
 
 **Parameters:**
 - `color: Color` - The base color to create a contrasting shade from
 - `method: BrightnessMethod` - Calculation method (`.luminance` or `.rgb`)
-- `blendAmount: CGFloat` - Blend intensity (default: 0.8)
+- `targetRatio: CGFloat` - Minimum contrast ratio (default: 4.5 for WCAG AA)
+- `direction: ContrastDirection` - Control light/dark preference (default: `.auto`)
+- `minimumBlend: CGFloat?` - Minimum blend amount (0.0-1.0)
+- `blendStyle: BlendStyle?` - Preset blend intensity
+- `blendRange: ClosedRange<CGFloat>?` - Full control over blend range
 
-**Returns:** A contrasting shade of the input color that maintains the same hue
+**Returns:** A contrasting shade of the input color that meets the target contrast ratio
 
 ---
 
 ### 2. `contrastingColor(_:against:)` - Bi-chromatic Optimization
 
-**Use Case**: "I have blue and red, which version of red looks best against blue?"  
+**Use Case**: "I have blue and red, which version of red looks best against blue?"
 
 *Note: Blue and red is a challenging color combination for readability and accessibility in most design contexts, whilst also being.. generally considered ugly, but this function will still optimize for the best possible contrast between them.*
 
@@ -48,7 +55,7 @@ Optimize one color to work well against another background, ensuring accessibili
 // Class method
 let optimizedRed = try Garnish.contrastingColor(.red, against: .blue)
 
-// Convenience extension 
+// Convenience extension
 let optimizedRed = try Color.red.optimized(against: .blue)
 ```
 
@@ -58,7 +65,9 @@ let optimized = try Garnish.contrastingColor(
     .red,
     against: .blue,
     using: .luminance,           // Brightness calculation method
-    targetRatio: 4.5             // WCAG AA compliance (4.5:1)
+    targetRatio: 4.5,            // WCAG AA compliance (4.5:1)
+    direction: .preferLight,     // Prefer lighter shades
+    minimumBlend: 0.7            // Ensure strong contrast (70%+)
 )
 ```
 
@@ -67,8 +76,117 @@ let optimized = try Garnish.contrastingColor(
 - `background: Color` - The background color to optimize against
 - `method: BrightnessMethod` - Calculation method (`.luminance` or `.rgb`)
 - `targetRatio: CGFloat` - Minimum contrast ratio (default: 4.5 for WCAG AA)
+- `direction: ContrastDirection` - Control light/dark preference (default: `.auto`)
+- `minimumBlend: CGFloat?` - Minimum blend amount (0.0-1.0)
+- `blendStyle: BlendStyle?` - Preset blend intensity
+- `blendRange: ClosedRange<CGFloat>?` - Full control over blend range
 
 **Returns:** Optimized version of the input color that meets the target contrast ratio
+
+---
+
+## 🎛️ Direction Control
+
+Control whether colors go lighter or darker with the `ContrastDirection` enum:
+
+### `.auto` (Default)
+Automatically picks the direction that gives the best contrast.
+
+```swift
+let shade = try Garnish.contrastingShade(of: .blue, direction: .auto)
+```
+
+### `.forceLight` / `.forceDark`
+Always goes in the specified direction, regardless of results. Perfect for shadows and highlights.
+
+```swift
+// Always darker - perfect for shadows
+let shadow = try Garnish.contrastingShade(of: .blue, direction: .forceDark)
+
+// Always lighter - perfect for highlights
+let highlight = try Garnish.contrastingShade(of: .blue, direction: .forceLight)
+```
+
+### `.preferLight` / `.preferDark`
+Tries the preferred direction first, only switches if it's impossible to meet the target contrast.
+
+```swift
+// Prefer white text, but use black if white can't reach target
+let text = try Garnish.contrastingColor(
+    .white,
+    against: backgroundColor,
+    direction: .preferLight
+)
+```
+
+**When to use each:**
+- **`.auto`** - Default, most balanced results
+- **`.force*`** - Visual effects (shadows/highlights) where contrast is secondary
+- **`.prefer*`** - When you have aesthetic preferences but still need accessibility
+
+---
+
+## 🎨 Blend Intensity Control
+
+Control how strongly colors blend towards white or black. This is useful when you want vivid contrasts instead of minimal adjustments.
+
+### `BlendStyle` Presets
+
+Quick presets for common use cases:
+
+```swift
+// Just enough to meet target (0%)
+let minimal = try Garnish.contrastingShade(of: .blue, blendStyle: .minimal)
+
+// Moderate intensity (50% minimum)
+let moderate = try Garnish.contrastingShade(of: .blue, blendStyle: .moderate)
+
+// Strong, vivid contrast (70% minimum)
+let strong = try Garnish.contrastingShade(of: .blue, blendStyle: .strong)
+
+// Pure white or black (100%)
+let maximum = try Garnish.contrastingShade(of: .blue, blendStyle: .maximum)
+```
+
+### Custom Minimum Blend
+
+Fine-tune the blend amount with `minimumBlend`:
+
+```swift
+// At least 60% blend towards white/black
+let color = try Garnish.contrastingColor(
+    .red,
+    against: .blue,
+    targetRatio: 3.0,      // Low threshold picks direction easily
+    minimumBlend: 0.6      // But blend strongly for vivid result
+)
+```
+
+### Full Range Control
+
+Complete control with `blendRange`:
+
+```swift
+// Search between 40% and 80% blend only
+let color = try Garnish.contrastingColor(
+    .red,
+    against: .blue,
+    blendRange: 0.4...0.8
+)
+```
+
+**Common Pattern:**
+Lower the `targetRatio` to influence direction choice, then use `minimumBlend` to ensure vivid colors:
+
+```swift
+// "I want white text, but strong white, not wimpy white"
+let whiteText = try Garnish.contrastingColor(
+    .white,
+    against: backgroundColor,
+    targetRatio: 3.0,        // Low threshold = easily picks white
+    minimumBlend: 0.7        // But blends strongly = vivid white
+)
+```
 
 ---
 
@@ -80,7 +198,7 @@ Both core functions are available as convenient Color extensions for a more natu
 // Instead of: Garnish.contrastingShade(of: color)
 let shade = try color.contrastingShade()
 
-// Instead of: Garnish.contrastingColor(color, against: background)  
+// Instead of: Garnish.contrastingColor(color, against: background)
 let optimized = try color.optimized(against: background)
 ```
 
@@ -117,11 +235,34 @@ let textColor = try Garnish.contrastingColor(.black, against: backgroundColor)
 // Returns optimized text color for accessibility
 ```
 
-### Button State Variations
+### Button with Preference for White Text
 ```swift
-let primaryButton = Color.blue
-let hoverState = try Garnish.contrastingShade(of: primaryButton, blendAmount: 0.6)
-let pressedState = try Garnish.contrastingShade(of: primaryButton, blendAmount: 0.9)
+let buttonColor = Color.green
+let textColor = try Garnish.contrastingColor(
+    .white,
+    against: buttonColor,
+    direction: .preferLight,  // Try white first
+    minimumBlend: 0.7         // Ensure vivid white if possible
+)
+```
+
+### Shadow and Highlight Effects
+```swift
+let primaryColor = Color.blue
+
+// Shadow (always darker)
+let shadow = try Garnish.contrastingShade(
+    of: primaryColor,
+    direction: .forceDark,
+    blendStyle: .moderate
+)
+
+// Highlight (always lighter)
+let highlight = try Garnish.contrastingShade(
+    of: primaryColor,
+    direction: .forceLight,
+    blendStyle: .strong
+)
 ```
 
 ### Dynamic Theme Support
