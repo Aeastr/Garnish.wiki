@@ -153,7 +153,7 @@ func colorGradient(from start: Color, to end: Color, steps: Int) -> [Color] {
 ### Hex Color Management
 ```swift
 struct ColorManager {
-    static func saveColor(_ color: Color, key: String) throws {
+    static func saveColor(_ color: Color, key: String) {
         let hex = GarnishColor.toHex(color, includeAlpha: true)
         UserDefaults.standard.set(hex, forKey: key)
     }
@@ -167,7 +167,7 @@ struct ColorManager {
 
 ### Smart Color Adjustments
 ```swift
-func createHoverState(for buttonColor: Color) throws -> Color {
+func createHoverState(for buttonColor: Color) -> Color {
     // Lighten dark colors, darken light colors
     let classification = GarnishMath.classify(buttonColor)
     let adjustment: CGFloat = classification == .light ? -0.1 : 0.1

@@ -202,14 +202,14 @@ do {
 
 ### Dynamic Theme Detection
 ```swift
-func recommendedColorScheme(for backgroundColor: Color) throws -> ColorScheme {
+func recommendedColorScheme(for backgroundColor: Color) -> ColorScheme {
     return GarnishMath.colorScheme(for: backgroundColor)
 }
 ```
 
 ### Accessibility Audit
 ```swift
-func auditColorPair(_ foreground: Color, _ background: Color) throws -> String {
+func auditColorPair(_ foreground: Color, _ background: Color) -> String {
     let ratio = GarnishMath.contrastRatio(between: foreground, and: background)
     
     if GarnishMath.meetsWCAGAAA(ratio) {
@@ -224,7 +224,7 @@ func auditColorPair(_ foreground: Color, _ background: Color) throws -> String {
 
 ### Smart Color Selection
 ```swift
-func bestTextColor(for background: Color) throws -> Color {
+func bestTextColor(for background: Color) -> Color {
     let backgroundClassification = GarnishMath.classify(background)
     return backgroundClassification == .light ? .black : .white
 }
