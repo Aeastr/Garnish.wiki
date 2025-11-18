@@ -289,7 +289,6 @@ extension UILabel {
         self.backgroundColor = backgroundColor
 
         let swiftUIBackground = Color(backgroundColor)
-        if let textColor = try? Garnish.contrastingColor(.label, against: swiftUIBackground) {
         if let textColor = Garnish.contrastingColor(.label, against: swiftUIBackground) {
             self.textColor = UIColor(textColor)
         }
