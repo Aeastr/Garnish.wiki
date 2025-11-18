@@ -29,10 +29,10 @@ Calculates WCAG 2.1 compliant relative luminance - the gold standard for accessi
 
 ```swift
 // Class method
-let luminance = try GarnishMath.relativeLuminance(of: .blue)
+let luminance = GarnishMath.relativeLuminance(of: .blue)
 
 // Extension method 
-let luminance = try Color.blue.relativeLuminance()
+let luminance = Color.blue.relativeLuminance()
 // Returns: 0.0722 (blue is quite dark)
 ```
 
@@ -46,7 +46,7 @@ let luminance = try Color.blue.relativeLuminance()
 Simple RGB averaging for basic brightness calculation:
 
 ```swift
-let brightness = try GarnishMath.rgbBrightness(of: .blue)
+let brightness = GarnishMath.rgbBrightness(of: .blue)
 // Returns: 0.333 (R=0, G=0, B=1 → average = 0.333)
 ```
 
@@ -56,10 +56,10 @@ Unified brightness calculation with method selection:
 
 ```swift
 // Class method
-let luminanceBrightness = try GarnishMath.brightness(of: .blue, using: .luminance)
+let luminanceBrightness = GarnishMath.brightness(of: .blue, using: .luminance)
 
 // Extension method 
-let brightness = try Color.blue.brightness(using: .rgb)
+let brightness = Color.blue.brightness(using: .rgb)
 ```
 
 ---
@@ -72,10 +72,10 @@ Calculates WCAG 2.1 contrast ratio between two colors:
 
 ```swift
 // Class method
-let ratio = try GarnishMath.contrastRatio(between: .white, and: .black)
+let ratio = GarnishMath.contrastRatio(between: .white, and: .black)
 
 // Extension method 
-let ratio = try Color.white.contrastRatio(with: .black)
+let ratio = Color.white.contrastRatio(with: .black)
 // Returns: 21.0 (maximum possible contrast)
 ```
 
@@ -108,11 +108,11 @@ Classifies colors as light or dark:
 
 ```swift
 // Class method
-let classification = try GarnishMath.classify(.blue)
+let classification = GarnishMath.classify(.blue)
 // Returns: .dark
 
 // Extension method 
-let classification = try Color.blue.classify()
+let classification = Color.blue.classify()
 // More natural syntax
 ```
 
@@ -126,7 +126,7 @@ Direct ColorScheme determination:
 
 ```swift
 // Class method
-let scheme = try GarnishMath.colorScheme(for: backgroundColor)
+let scheme = GarnishMath.colorScheme(for: backgroundColor)
 
 // Extension method
 let scheme = try backgroundColor.colorScheme()
@@ -150,10 +150,10 @@ GarnishMath.defaultThreshold  // 4.5:1 (AA)
 **Color-based validation:**
 ```swift
 // Class method
-let meetsAA = try GarnishMath.meetsWCAGAA(.white, .blue)
+let meetsAA = GarnishMath.meetsWCAGAA(.white, .blue)
 
 // Extension method
-let meetsAA = try Color.white.meetsWCAGAA(with: .blue)
+let meetsAA = Color.white.meetsWCAGAA(with: .blue)
 // Returns: true (8.6:1 > 4.5:1)
 ```
 
@@ -188,7 +188,7 @@ All calculations are wrapped in proper error handling:
 
 ```swift
 do {
-    let luminance = try GarnishMath.relativeLuminance(of: someColor)
+    let luminance = GarnishMath.relativeLuminance(of: someColor)
 } catch GarnishError.colorComponentExtractionFailed(let color) {
     print("Failed to analyze color: \(color)")
 } catch GarnishError.colorSpaceConversionFailed(let color, let space) {
@@ -203,14 +203,14 @@ do {
 ### Dynamic Theme Detection
 ```swift
 func recommendedColorScheme(for backgroundColor: Color) throws -> ColorScheme {
-    return try GarnishMath.colorScheme(for: backgroundColor)
+    return GarnishMath.colorScheme(for: backgroundColor)
 }
 ```
 
 ### Accessibility Audit
 ```swift
 func auditColorPair(_ foreground: Color, _ background: Color) throws -> String {
-    let ratio = try GarnishMath.contrastRatio(between: foreground, and: background)
+    let ratio = GarnishMath.contrastRatio(between: foreground, and: background)
     
     if GarnishMath.meetsWCAGAAA(ratio) {
         return "✅ Excellent (AAA): \(String(format: "%.1f", ratio)):1"
@@ -225,7 +225,7 @@ func auditColorPair(_ foreground: Color, _ background: Color) throws -> String {
 ### Smart Color Selection
 ```swift
 func bestTextColor(for background: Color) throws -> Color {
-    let backgroundClassification = try GarnishMath.classify(background)
+    let backgroundClassification = GarnishMath.classify(background)
     return backgroundClassification == .light ? .black : .white
 }
 ```

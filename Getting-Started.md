@@ -61,7 +61,7 @@ struct ContentView: View {
     
     private var contrastingTextColor: Color {
         // Generate accessible text color for any background
-        return (try? Garnish.contrastingColor(.primary, against: backgroundColor)) ?? .primary
+        return Garnish.contrastingColor(.primary, against: backgroundColor) ?? .primary
     }
 }
 ```
@@ -78,29 +78,30 @@ Garnish solves color contrast with just two core functions:
 
 **1. Monochromatic Contrast** - "Give me a better shade of the same color"
 ```swift
-let contrastingBlue = try Garnish.contrastingShade(of: .blue)
+let contrastingBlue = Garnish.contrastingShade(of: .blue)
+// Returns Color? - use nil-coalescing for fallbacks
 ```
 
 **2. Bi-chromatic Optimization** - "Make this color work better against that background"
 ```swift
-let readableText = try Garnish.contrastingColor(.black, against: backgroundColor)
+let readableText = Garnish.contrastingColor(.black, against: backgroundColor)
+// Returns Color? - simple and clean
 ```
 
-### Error Handling
+### Handling Optionals
 
-Garnish functions can throw errors, so always handle them:
+Garnish functions return optionals instead of throwing errors:
 
 ```swift
-// ✅ Safe approach
-let safeColor = (try? Garnish.contrastingShade(of: userColor)) ?? .primary
+// ✅ Simple approach with fallback
+let safeColor = Garnish.contrastingShade(of: userColor) ?? .primary
 
-// ✅ Comprehensive error handling
-do {
-    let optimizedColor = try Garnish.contrastingColor(.red, against: .blue)  
+// ✅ If-let when you need the value
+if let optimizedColor = Garnish.contrastingColor(.red, against: .blue) {
     // Use optimizedColor
-} catch {
-    print("Color optimization failed: \(error)")
-    // Use fallback color
+} else {
+    // Handle nil case
+    print("Color optimization unavailable")
 }
 ```
 
@@ -128,12 +129,12 @@ struct ThemedButton: View {
     private var backgroundColor: Color {
         // Adjust base color for current theme
         let adjustment: CGFloat = colorScheme == .dark ? -0.2 : 0.1
-        return (try? GarnishColor.adjustBrightness(of: baseColor, by: adjustment)) ?? baseColor
+        return GarnishColor.adjustBrightness(of: baseColor, by: adjustment) ?? baseColor
     }
-    
+
     private var textColor: Color {
         // Ensure text is always readable
-        return (try? Garnish.contrastingColor(.primary, against: backgroundColor)) ?? .primary
+        return Garnish.contrastingColor(.primary, against: backgroundColor) ?? .primary
     }
 }
 ```
@@ -167,26 +168,17 @@ struct AccessibilityChecker: View {
     }
     
     private func updateContrast() {
-        do {
-            contrastRatio = try GarnishMath.contrastRatio(between: foregroundColor, and: backgroundColor)
-            isAccessible = try GarnishMath.meetsWCAGAA(foregroundColor, backgroundColor)
-        } catch {
-            contrastRatio = 1.0
-            isAccessible = false
-        }
+        contrastRatio = GarnishMath.contrastRatio(between: foregroundColor, and: backgroundColor) ?? 1.0
+        isAccessible = GarnishMath.meetsWCAGAA(foregroundColor, backgroundColor)
     }
-    
+
     private var accessibilityStatus: String {
-        do {
-            if try GarnishMath.meetsWCAGAAA(foregroundColor, backgroundColor) {
-                return "✅ Excellent (AAA)"
-            } else if try GarnishMath.meetsWCAGAA(foregroundColor, backgroundColor) {
-                return "✅ Good (AA)"
-            } else {
-                return "❌ Poor"
-            }
-        } catch {
-            return "❌ Error"
+        if GarnishMath.meetsWCAGAAA(foregroundColor, backgroundColor) {
+            return "✅ Excellent (AAA)"
+        } else if GarnishMath.meetsWCAGAA(foregroundColor, backgroundColor) {
+            return "✅ Good (AA)"
+        } else {
+            return "❌ Poor"
         }
     }
 }
@@ -215,12 +207,12 @@ struct ColorPalette: View {
     private var paletteColors: [Color] {
         let adjustments: [CGFloat] = [1.4, 1.2, 1.0, 0.8, 0.6]
         return adjustments.compactMap { adjustment in
-            try? GarnishColor.adjustLuminance(of: baseColor, by: adjustment)
+            GarnishColor.adjustLuminance(of: baseColor, by: adjustment)
         }
     }
-    
+
     private func textColor(for background: Color) -> Color {
-        return (try? Garnish.contrastingColor(.primary, against: background)) ?? .primary
+        return Garnish.contrastingColor(.primary, against: background) ?? .primary
     }
 }
 ```
@@ -233,27 +225,27 @@ struct ColorPalette: View {
 
 ```swift
 // WCAG AA (default): 4.5:1
-let aaCompliant = try Garnish.contrastingColor(.red, against: .blue)
+let aaCompliant = Garnish.contrastingColor(.red, against: .blue)
 
-// WCAG AAA: 7:1 (higher standard) 
-let aaaCompliant = try Garnish.contrastingColor(
-    .red, 
-    against: .blue, 
+// WCAG AAA: 7:1 (higher standard)
+let aaaCompliant = Garnish.contrastingColor(
+    .red,
+    against: .blue,
     targetRatio: GarnishMath.wcagAAAThreshold
 )
 
 // Custom ratio
-let customRatio = try Garnish.contrastingColor(.red, against: .blue, targetRatio: 6.0)
+let customRatio = Garnish.contrastingColor(.red, against: .blue, targetRatio: 6.0)
 ```
 
 ### Brightness Calculation Methods
 
 ```swift
 // WCAG luminance (recommended for accessibility)
-let shade1 = try Garnish.contrastingShade(of: .blue, using: .luminance)
+let shade1 = Garnish.contrastingShade(of: .blue, using: .luminance)
 
 // Simple RGB averaging (faster, less accurate)
-let shade2 = try Garnish.contrastingShade(of: .blue, using: .rgb)
+let shade2 = Garnish.contrastingShade(of: .blue, using: .rgb)
 ```
 
 ---
@@ -278,7 +270,7 @@ extension View {
     func adaptiveBackground(_ color: Color) -> some View {
         self.background(color)
             .foregroundColor(
-                (try? Garnish.contrastingColor(.primary, against: color)) ?? .primary
+                Garnish.contrastingColor(.primary, against: color) ?? .primary
             )
     }
 }
@@ -295,9 +287,10 @@ extension UILabel {
     func setAdaptiveText(_ text: String, on backgroundColor: UIColor) {
         self.text = text
         self.backgroundColor = backgroundColor
-        
+
         let swiftUIBackground = Color(backgroundColor)
         if let textColor = try? Garnish.contrastingColor(.label, against: swiftUIBackground) {
+        if let textColor = Garnish.contrastingColor(.label, against: swiftUIBackground) {
             self.textColor = UIColor(textColor)
         }
     }
@@ -319,7 +312,7 @@ Now that you're set up, explore the detailed documentation:
 
 ## 💡 Tips for Success
 
-1. **Always handle errors** - Use `try?` or proper `do-catch` blocks
+1. **Always provide fallbacks** - Use `??` with sensible default colors
 2. **Test with real content** - Colors behave differently with actual UI elements
 3. **Consider your users** - Test accessibility with real accessibility tools
 4. **Use the demo app** - It's the best way to understand Garnish capabilities

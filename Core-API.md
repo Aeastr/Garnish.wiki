@@ -12,15 +12,18 @@ Generate a contrasting shade of the same color - perfect for creating depth, sha
 
 ```swift
 // Class method
-let contrastingBlue = try Garnish.contrastingShade(of: .blue)
+let contrastingBlue = Garnish.contrastingShade(of: .blue)
 
 // Convenience extension
-let contrastingBlue = try Color.blue.contrastingShade()
+let contrastingBlue = Color.blue.contrastingShade()
+
+// With fallback
+let safeBlue = Garnish.contrastingShade(of: .blue) ?? .blue
 ```
 
 **Advanced Usage:**
 ```swift
-let shade = try Garnish.contrastingShade(
+let shade = Garnish.contrastingShade(
     of: .blue,
     using: .luminance,           // Brightness calculation method
     targetRatio: 4.5,            // WCAG AA compliance (4.5:1)
@@ -39,7 +42,7 @@ let shade = try Garnish.contrastingShade(
 - `blendStyle: BlendStyle?` - Preset blend intensity
 - `blendRange: ClosedRange<CGFloat>?` - Full control over blend range
 
-**Returns:** A contrasting shade of the input color that meets the target contrast ratio
+**Returns:** `Color?` - A contrasting shade of the input color that meets the target contrast ratio, or `nil` if processing fails
 
 ---
 
@@ -53,15 +56,18 @@ Optimize one color to work well against another background, ensuring accessibili
 
 ```swift
 // Class method
-let optimizedRed = try Garnish.contrastingColor(.red, against: .blue)
+let optimizedRed = Garnish.contrastingColor(.red, against: .blue)
 
 // Convenience extension
-let optimizedRed = try Color.red.optimized(against: .blue)
+let optimizedRed = Color.red.optimized(against: .blue)
+
+// With fallback
+let safeRed = Garnish.contrastingColor(.red, against: .blue) ?? .red
 ```
 
 **Advanced Usage:**
 ```swift
-let optimized = try Garnish.contrastingColor(
+let optimized = Garnish.contrastingColor(
     .red,
     against: .blue,
     using: .luminance,           // Brightness calculation method
@@ -81,7 +87,7 @@ let optimized = try Garnish.contrastingColor(
 - `blendStyle: BlendStyle?` - Preset blend intensity
 - `blendRange: ClosedRange<CGFloat>?` - Full control over blend range
 
-**Returns:** Optimized version of the input color that meets the target contrast ratio
+**Returns:** `Color?` - Optimized version of the input color that meets the target contrast ratio, or `nil` if processing fails
 
 ---
 
@@ -93,7 +99,7 @@ Control whether colors go lighter or darker with the `ContrastDirection` enum:
 Automatically picks the direction that gives the best contrast.
 
 ```swift
-let shade = try Garnish.contrastingShade(of: .blue, direction: .auto)
+let shade = Garnish.contrastingShade(of: .blue, direction: .auto)
 ```
 
 ### `.forceLight` / `.forceDark`
@@ -101,10 +107,10 @@ Always goes in the specified direction, regardless of results. Perfect for shado
 
 ```swift
 // Always darker - perfect for shadows
-let shadow = try Garnish.contrastingShade(of: .blue, direction: .forceDark)
+let shadow = Garnish.contrastingShade(of: .blue, direction: .forceDark)
 
 // Always lighter - perfect for highlights
-let highlight = try Garnish.contrastingShade(of: .blue, direction: .forceLight)
+let highlight = Garnish.contrastingShade(of: .blue, direction: .forceLight)
 ```
 
 ### `.preferLight` / `.preferDark`
@@ -112,7 +118,7 @@ Tries the preferred direction first, only switches if it's impossible to meet th
 
 ```swift
 // Prefer white text, but use black if white can't reach target
-let text = try Garnish.contrastingColor(
+let text = Garnish.contrastingColor(
     .white,
     against: backgroundColor,
     direction: .preferLight
@@ -136,16 +142,16 @@ Quick presets for common use cases:
 
 ```swift
 // Just enough to meet target (0%)
-let minimal = try Garnish.contrastingShade(of: .blue, blendStyle: .minimal)
+let minimal = Garnish.contrastingShade(of: .blue, blendStyle: .minimal)
 
 // Moderate intensity (50% minimum)
-let moderate = try Garnish.contrastingShade(of: .blue, blendStyle: .moderate)
+let moderate = Garnish.contrastingShade(of: .blue, blendStyle: .moderate)
 
 // Strong, vivid contrast (70% minimum)
-let strong = try Garnish.contrastingShade(of: .blue, blendStyle: .strong)
+let strong = Garnish.contrastingShade(of: .blue, blendStyle: .strong)
 
 // Pure white or black (100%)
-let maximum = try Garnish.contrastingShade(of: .blue, blendStyle: .maximum)
+let maximum = Garnish.contrastingShade(of: .blue, blendStyle: .maximum)
 ```
 
 ### Custom Minimum Blend
@@ -154,7 +160,7 @@ Fine-tune the blend amount with `minimumBlend`:
 
 ```swift
 // At least 60% blend towards white/black
-let color = try Garnish.contrastingColor(
+let color = Garnish.contrastingColor(
     .red,
     against: .blue,
     targetRatio: 3.0,      // Low threshold picks direction easily
@@ -168,7 +174,7 @@ Complete control with `blendRange`:
 
 ```swift
 // Search between 40% and 80% blend only
-let color = try Garnish.contrastingColor(
+let color = Garnish.contrastingColor(
     .red,
     against: .blue,
     blendRange: 0.4...0.8
@@ -180,7 +186,7 @@ Lower the `targetRatio` to influence direction choice, then use `minimumBlend` t
 
 ```swift
 // "I want white text, but strong white, not wimpy white"
-let whiteText = try Garnish.contrastingColor(
+let whiteText = Garnish.contrastingColor(
     .white,
     against: backgroundColor,
     targetRatio: 3.0,        // Low threshold = easily picks white
@@ -196,10 +202,10 @@ Both core functions are available as convenient Color extensions for a more natu
 
 ```swift
 // Instead of: Garnish.contrastingShade(of: color)
-let shade = try color.contrastingShade()
+let shade = color.contrastingShade() ?? color
 
 // Instead of: Garnish.contrastingColor(color, against: background)
-let optimized = try color.optimized(against: background)
+let optimized = color.optimized(against: background) ?? color
 ```
 
 **Benefits of Extensions:**
@@ -217,10 +223,10 @@ let optimized = try color.optimized(against: background)
 Quick validation for accessibility compliance:
 
 ```swift
-let isAccessible = try Garnish.hasGoodContrast(.white, .black)
+let isAccessible = Garnish.hasGoodContrast(.white, .black)
 // Returns: true (meets WCAG AA standards)
 
-let needsImprovement = try Garnish.hasGoodContrast(.lightGray, .white)
+let needsImprovement = Garnish.hasGoodContrast(.lightGray, .white)
 // Returns: false (insufficient contrast)
 ```
 
@@ -231,14 +237,14 @@ let needsImprovement = try Garnish.hasGoodContrast(.lightGray, .white)
 ### Text on Colored Backgrounds
 ```swift
 let backgroundColor = Color.blue
-let textColor = try Garnish.contrastingColor(.black, against: backgroundColor)
+let textColor = Garnish.contrastingColor(.black, against: backgroundColor)
 // Returns optimized text color for accessibility
 ```
 
 ### Button with Preference for White Text
 ```swift
 let buttonColor = Color.green
-let textColor = try Garnish.contrastingColor(
+let textColor = Garnish.contrastingColor(
     .white,
     against: buttonColor,
     direction: .preferLight,  // Try white first
@@ -251,14 +257,14 @@ let textColor = try Garnish.contrastingColor(
 let primaryColor = Color.blue
 
 // Shadow (always darker)
-let shadow = try Garnish.contrastingShade(
+let shadow = Garnish.contrastingShade(
     of: primaryColor,
     direction: .forceDark,
     blendStyle: .moderate
 )
 
 // Highlight (always lighter)
-let highlight = try Garnish.contrastingShade(
+let highlight = Garnish.contrastingShade(
     of: primaryColor,
     direction: .forceLight,
     blendStyle: .strong
@@ -271,7 +277,7 @@ let highlight = try Garnish.contrastingShade(
 
 var adaptiveTextColor: Color {
     let background = colorScheme == .dark ? Color.black : Color.white
-    return try! Garnish.contrastingColor(.primary, against: background)
+    return Garnish.contrastingColor(.primary, against: background) ?? .primary
 }
 ```
 
@@ -280,10 +286,11 @@ var adaptiveTextColor: Color {
 ## ⚡ Performance & Error Handling
 
 - **Fast**: Calculations are optimized for real-time use
-- **Safe**: All functions are marked with `throws` and handle edge cases gracefully
+- **Safe**: All functions return optionals and handle edge cases gracefully
 - **Predictable**: Consistent results across all Apple platforms
+- **Debuggable**: Internal errors logged via Chronicle for debugging
 
-See **[Error Handling](Error-Handling)** for comprehensive error management strategies.
+See **[Error Handling](Error-Handling)** for best practices with optional returns.
 
 ---
 

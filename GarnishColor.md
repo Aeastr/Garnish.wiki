@@ -36,10 +36,10 @@ let tintedRed = GarnishColor.blend(.red, with: .white, ratio: 0.2)
 Adjust color brightness by percentage:
 
 ```swift
-let darkerBlue = try GarnishColor.adjustBrightness(of: .blue, by: -0.3)
+let darkerBlue = GarnishColor.adjustBrightness(of: .blue, by: -0.3)
 // Returns: blue darkened by 30%
 
-let lighterRed = try GarnishColor.adjustBrightness(of: .red, by: 0.5)
+let lighterRed = GarnishColor.adjustBrightness(of: .red, by: 0.5)
 // Returns: red lightened by 50%
 ```
 
@@ -80,10 +80,10 @@ let dimmedColor = GarnishColor.adjustLuminance(of: .red, by: 0.7)
 Convert colors to hexadecimal strings:
 
 ```swift
-let redHex = try GarnishColor.toHex(.red)
+let redHex = GarnishColor.toHex(.red)
 // Returns: "FF0000"
 
-let blueWithAlpha = try GarnishColor.toHex(.blue, includeAlpha: true)
+let blueWithAlpha = GarnishColor.toHex(.blue, includeAlpha: true)
 // Returns: "0000FFFF"
 ```
 
@@ -122,11 +122,11 @@ let redWithAlpha = GarnishColor.fromHex("FF0000FF") // 8-character format
 ```swift
 func generatePalette(from baseColor: Color) -> [Color] {
     return [
-        try! GarnishColor.adjustLuminance(of: baseColor, by: 1.4),  // Lighter
-        try! GarnishColor.adjustLuminance(of: baseColor, by: 1.2),
+        ! GarnishColor.adjustLuminance(of: baseColor, by: 1.4),  // Lighter
+        ! GarnishColor.adjustLuminance(of: baseColor, by: 1.2),
         baseColor,                                                  // Original
-        try! GarnishColor.adjustLuminance(of: baseColor, by: 0.8),
-        try! GarnishColor.adjustLuminance(of: baseColor, by: 0.6)   // Darker
+        ! GarnishColor.adjustLuminance(of: baseColor, by: 0.8),
+        ! GarnishColor.adjustLuminance(of: baseColor, by: 0.6)   // Darker
     ]
 }
 ```
@@ -134,8 +134,8 @@ func generatePalette(from baseColor: Color) -> [Color] {
 ### Dynamic Theme Colors  
 ```swift
 func createThemeVariations(primary: Color) -> (light: Color, dark: Color) {
-    let lightTheme = try! GarnishColor.adjustBrightness(of: primary, by: 0.3)
-    let darkTheme = try! GarnishColor.adjustBrightness(of: primary, by: -0.4)
+    let lightTheme = ! GarnishColor.adjustBrightness(of: primary, by: 0.3)
+    let darkTheme = ! GarnishColor.adjustBrightness(of: primary, by: -0.4)
     return (lightTheme, darkTheme)
 }
 ```
@@ -154,7 +154,7 @@ func colorGradient(from start: Color, to end: Color, steps: Int) -> [Color] {
 ```swift
 struct ColorManager {
     static func saveColor(_ color: Color, key: String) throws {
-        let hex = try GarnishColor.toHex(color, includeAlpha: true)
+        let hex = GarnishColor.toHex(color, includeAlpha: true)
         UserDefaults.standard.set(hex, forKey: key)
     }
     
@@ -169,9 +169,9 @@ struct ColorManager {
 ```swift
 func createHoverState(for buttonColor: Color) throws -> Color {
     // Lighten dark colors, darken light colors
-    let classification = try GarnishMath.classify(buttonColor)
+    let classification = GarnishMath.classify(buttonColor)
     let adjustment: CGFloat = classification == .light ? -0.1 : 0.1
-    return try GarnishColor.adjustBrightness(of: buttonColor, by: adjustment)
+    return GarnishColor.adjustBrightness(of: buttonColor, by: adjustment)
 }
 ```
 
@@ -203,7 +203,7 @@ Functions that can fail throw specific errors:
 
 ```swift
 do {
-    let hex = try GarnishColor.toHex(someColor)
+    let hex = GarnishColor.toHex(someColor)
 } catch GarnishError.colorComponentExtractionFailed(let color) {
     // Handle extraction failure
 } catch GarnishError.colorSpaceConversionFailed(let color, let space) {

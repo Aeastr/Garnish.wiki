@@ -1,10 +1,57 @@
 # Migration Guide
 
-This guide helps you migrate from Garnish 1.x to Garnish 2.0. All previous functions have been deprecated and replaced with a cleaner, more consistent API that follows WCAG standards and proper error handling.
+## 🆕 Migrating to Optional-Based API (Latest)
 
-## 🚨 Breaking Changes Overview
+### Major Change: No More Throwing!
 
-- **Error Handling**: New API throws errors instead of providing silent fallbacks
+Garnish now uses an optional-based API instead of throwing errors. This makes the API much cleaner and easier to use.
+
+**Before (Throwing API):**
+```swift
+// Had to use try? everywhere
+let shade = try? Garnish.contrastingShade(of: .blue)
+
+// Or do-catch blocks
+do {
+    let color = try Garnish.contrastingColor(.red, against: .blue)
+} catch {
+    // Handle error
+}
+```
+
+**After (Optional API):**
+```swift
+// Clean and simple with nil-coalescing
+let shade = Garnish.contrastingShade(of: .blue) ?? .blue
+
+// Or if-let
+if let color = Garnish.contrastingColor(.red, against: .blue) {
+    // Use color
+}
+```
+
+### Migration Steps
+
+1. **Remove all `try?` and `try!`** from Garnish function calls
+2. **Add `??` fallbacks** where you were using `try?`
+3. **Replace `do-catch` blocks** with `if-let` or guard statements
+4. **Update return types** - functions now return `Color?`, `CGFloat?`, `String?` instead of throwing
+
+### Quick Find & Replace
+
+- Find: `try? Garnish.` → Replace: `Garnish.`
+- Find: `try? GarnishMath.` → Replace: `GarnishMath.`
+- Find: `try? GarnishColor.` → Replace: `GarnishColor.`
+- Add `?? fallbackValue` where needed
+
+---
+
+## 📜 Historical: Garnish 1.x to 2.0
+
+This section covers the older migration from Garnish 1.x to 2.0.
+
+### Breaking Changes Overview (1.x → 2.0)
+
 - **Parameter Names**: More descriptive parameter names (e.g., `with` → `against`)
 - **Function Locations**: Some functions moved from `Garnish` class to extension methods
 - **Return Types**: More consistent return types and behaviors

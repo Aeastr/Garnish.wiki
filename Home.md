@@ -21,25 +21,22 @@ Garnish addresses the fundamental challenge of color contrast and accessibility 
 - **[Error Handling](Error-Handling)** - How Garnish handles errors gracefully
 - **[Migration Guide](Migration-Guide)** - Upgrading from Garnish 1.x to 2.0
 
-### Experimental Features
-> **GarnishTheme is super early and experimental!**
-> APIs and features will change without warning. If you want to help shape the future, report bugs, or get support, join our Discord: [discord.gg/6NHhAvwbXV](https://discord.gg/6NHhAvwbXV)
-
 ### Quick Examples
 
 **Generate a contrasting shade of the same color:**
 ```swift
-let contrastingBlue = try Garnish.contrastingShade(of: .blue)
+let contrastingBlue = Garnish.contrastingShade(of: .blue) ?? .blue
 ```
 
 **Optimize one color against another background:**
 ```swift
-let optimizedRed = try Garnish.contrastingColor(.red, against: .blue)
+let optimizedRed = Garnish.contrastingColor(.red, against: .blue) ?? .red
 ```
 
 **Check accessibility compliance:**
 ```swift
-let hasGoodContrast = try Garnish.hasGoodContrast(.white, .black)
+let hasGoodContrast = Garnish.hasGoodContrast(.white, .black)
+// Returns: true (meets WCAG AA standards)
 ```
 
 ## 🏗️ Architecture
